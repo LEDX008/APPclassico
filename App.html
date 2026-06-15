@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Classico — Score Cartes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ─── TOKENS ─── */
+:root {
+  --espresso:   #1a0a04;
+  --deep:       #2c1508;
+  --roast:      #4a2010;
+  --copper:     #c47a3a;
+  --amber:      #e8a020;
+  --gold:       #f5c842;
+  --cream:      #fdf6ec;
+  --cream-2:    #f5e9d6;
+  --cream-3:    #ecdcc5;
+  --text-main:  #1a0a04;
+  --text-mid:   #6b4423;
+  --text-soft:  #a07050;
+  --leader-glow: rgba(232,160,32,.35);
+  --radius-card: 20px;
+  --radius-btn:  12px;
+  --radius-input:12px;
+  --transition: .18s cubic-bezier(.4,0,.2,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  font-family:'DM Sans',Arial,sans-serif;
+  background: var(--espresso);
+  color: var(--text-main);
+  min-height: 100vh;
+  /* Subtle noise texture via gradient */
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 10%, #3d1a08 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 80%, #2c1508 0%, transparent 55%),
+    linear-gradient(160deg, #1a0a04 0%, #2c1508 50%, #1a0a04 100%);
+}
+
+/* ─── LAYOUT ─── */
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+/* ─── HEADER ─── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 0 4px;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--amber), var(--copper));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 8px 24px rgba(232,160,32,.30);
+  flex-shrink: 0;
+}
+
+.brand-text h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--cream);
+  letter-spacing: -.3px;
+  line-height: 1.1;
+}
+
+.brand-text p {
+  font-size: 13px;
+  color: var(--text-soft);
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.pill {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.12);
+  color: var(--cream);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.round-counter {
+  background: linear-gradient(135deg, var(--amber), var(--copper));
+  color: var(--espresso);
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ─── BODY GRID ─── */
+.layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--cream);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.28), 0 1px 3px rgba(0,0,0,.15);
+}
+
+.card + .card {
+  margin-top: 16px;
+}
+
+.card-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  margin-bottom: 14px;
+}
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--espresso);
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+/* ─── INPUTS ─── */
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+input[type="text"],
+input[type="number"] {
+  flex: 1;
+  padding: 12px 14px;
+  border: 1.5px solid var(--cream-3);
+  border-radius: var(--radius-input);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-main);
+  background: var(--cream);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus {
+  border-color: var(--copper);
+  box-shadow: 0 0 0 3px rgba(196,122,58,.18);
+}
+
+input[type="number"] {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+/* ─── BUTTONS ─── */
+.btn {
+  border: none;
+  border-radius: var(--radius-btn);
+  padding: 12px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+  white-space: nowrap;
+}
+
+.btn:active { transform: scale(.97); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--roast), var(--espresso));
+  color: var(--cream);
+  box-shadow: 0 4px 12px rgba(0,0,0,.25);
+}
+.btn-primary:hover {
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  transform: translateY(-1px);
+}
+
+.btn-amber {
+  background: linear-gradient(135deg, var(--amber), var(--copper));
+  color: var(--espresso);
+  box-shadow: 0 4px 14px rgba(232,160,32,.30);
+}
+.btn-amber:hover {
+  box-shadow: 0 6px 20px rgba(232,160,32,.45);
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background: transparent;
+  color: #b3261e;
+  border: 1.5px solid #f0c4c2;
+  box-shadow: none;
+}
+.btn-danger:hover {
+  background: #fff0ef;
+  border-color: #b3261e;
+}
+
+.btn-full { width: 100%; }
+
+/* ─── ROUND INPUTS SECTION ─── */
+.round-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.round-player-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-mid);
+  min-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 24px 16px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.empty-state .empty-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+/* ─── SCOREBOARD ─── */
+.scoreboard-card {
+  background: var(--cream);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,.28), 0 1px 3px rgba(0,0,0,.15);
+}
+
+.scoreboard-header {
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--cream-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.scoreboard-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--espresso);
+}
+
+.no-data {
+  padding: 60px 24px;
+  text-align: center;
+  color: var(--text-soft);
+}
+
+.no-data .no-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.no-data p {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ─── TABLE ─── */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 400px;
+}
+
+thead tr {
+  background: var(--espresso);
+}
+
+thead th {
+  padding: 14px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.7);
+  text-align: center;
+  white-space: nowrap;
+}
+
+thead th:first-child { text-align: left; padding-left: 24px; }
+
+tbody td {
+  padding: 13px 18px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--cream-2);
+}
+
+tbody td:first-child {
+  text-align: left;
+  padding-left: 24px;
+  font-weight: 600;
+  color: var(--text-mid);
+  font-size: 13px;
+}
+
+tbody tr:nth-child(even) td { background: #faf3e8; }
+tbody tr:hover td { background: var(--cream-2); }
+
+/* Total row */
+.total-row td {
+  background: linear-gradient(135deg, var(--espresso), var(--roast)) !important;
+  color: var(--cream) !important;
+  font-family: 'Playfair Display', serif;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  padding-top: 16px !important;
+  padding-bottom: 16px !important;
+  border-bottom: none !important;
+}
+
+.total-row td:first-child {
+  color: var(--amber) !important;
+  font-size: 13px !important;
+  letter-spacing: .5px;
+}
+
+/* Leader highlight */
+.leader-cell {
+  position: relative;
+  color: var(--amber) !important;
+  font-weight: 800 !important;
+  font-size: 16px !important;
+}
+
+.leader-cell::after {
+  content: ' 👑';
+  font-size: 13px;
+}
+
+/* ─── PLAYER CHIPS ─── */
+.player-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.player-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--cream-2);
+  border: 1px solid var(--cream-3);
+  border-radius: 999px;
+  padding: 5px 10px 5px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-mid);
+}
+
+.chip-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--amber), var(--copper));
+  color: var(--espresso);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── DIVIDER ─── */
+.divider {
+  height: 1px;
+  background: var(--cream-3);
+  margin: 18px 0;
+}
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--espresso);
+  color: var(--cream);
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  border: 1px solid rgba(255,255,255,.1);
+  transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .3s;
+  opacity: 0;
+  z-index: 1000;
+  white-space: nowrap;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .brand-text h1 { font-size: 22px; }
+
+  .header-meta { flex-wrap: wrap; }
+
+  .card { padding: 20px; }
+
+  .scoreboard-header { flex-direction: column; align-items: flex-start; }
+
+  .input-row { flex-direction: column; }
+  .input-row input, .input-row .btn { width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .shell { padding: 16px 14px 40px; }
+
+  .brand-icon { width: 44px; height: 44px; font-size: 20px; border-radius: 13px; }
+  .brand-text h1 { font-size: 20px; }
+
+  .card { padding: 16px; }
+  .card-title { font-size: 17px; }
+
+  .round-player-input { flex-direction: column; align-items: stretch; }
+  .player-label { min-width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-brand">
+      <div class="brand-icon">☕</div>
+      <div class="brand-text">
+        <h1>El Classico</h1>
+        <p>Tableau de bord · Jeux de cartes</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="pill">Café &amp; Cartes</span>
+      <span class="round-counter" id="roundBadge">0 manches</span>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div class="layout">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Add player -->
+      <div class="card">
+        <div class="card-label">Joueurs</div>
+        <div class="card-title">Ajouter un joueur</div>
+        <div class="input-row">
+          <input type="text" id="playerName" placeholder="Nom du joueur" maxlength="20" autocomplete="off">
+          <button class="btn btn-primary" onclick="addPlayer()">+&nbsp;Ajouter</button>
+        </div>
+        <div class="player-list" id="playerChips"></div>
+      </div>
+
+      <!-- Add round -->
+      <div class="card">
+        <div class="card-label">Saisie de manche</div>
+        <div class="card-title">Points de la manche</div>
+        <div id="roundInputs">
+          <div class="empty-state">
+            <div class="empty-icon">🃏</div>
+            Ajoutez des joueurs pour saisir les points.
+          </div>
+        </div>
+        <br>
+        <button class="btn btn-amber btn-full" onclick="addRound()">✓&nbsp;&nbsp;Valider la manche</button>
+      </div>
+
+      <!-- Reset -->
+      <div class="card">
+        <div class="card-label">Partie</div>
+        <div class="card-title">Réinitialiser</div>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:14px;line-height:1.55;">
+          Efface tous les joueurs et toutes les manches. Cette action est irréversible.
+        </p>
+        <button class="btn btn-danger btn-full" onclick="resetGame()">↺&nbsp;&nbsp;Nouvelle partie</button>
+      </div>
+
+    </div>
+
+    <!-- SCOREBOARD -->
+    <div class="scoreboard-card">
+      <div class="scoreboard-header">
+        <h2>Tableau des scores</h2>
+        <span class="pill" id="playerCount" style="background:var(--cream-2);color:var(--text-mid);border:1px solid var(--cream-3);">0 joueur</span>
+      </div>
+      <div id="scoreboardBody">
+        <div class="no-data">
+          <div class="no-icon">🏆</div>
+          <p>Le tableau apparaîtra ici<br>une fois la partie commencée.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+let players = [];
+let rounds  = [];
+
+/* ─── TOAST ─── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ─── ADD PLAYER ─── */
+function addPlayer() {
+  const input = document.getElementById('playerName');
+  const name  = input.value.trim();
+  if (!name) { showToast('⚠️  Entrez un nom de joueur'); return; }
+  if (players.includes(name)) { showToast('⚠️  Ce joueur existe déjà'); return; }
+  if (players.length >= 8)    { showToast('⚠️  Maximum 8 joueurs'); return; }
+
+  players.push(name);
+  input.value = '';
+  input.focus();
+  updateChips();
+  updateRoundInputs();
+  updateScoreboard();
+  showToast('✓  ' + name + ' ajouté');
+}
+
+/* ─── PLAYER CHIPS ─── */
+function updateChips() {
+  const box = document.getElementById('playerChips');
+  if (players.length === 0) { box.innerHTML = ''; return; }
+  box.innerHTML = players.map((p, i) =>
+    `<span class="player-chip">
+      <span class="chip-avatar">${p[0].toUpperCase()}</span>
+      ${escHtml(p)}
+    </span>`
+  ).join('');
+}
+
+/* ─── ROUND INPUTS ─── */
+function updateRoundInputs() {
+  const box = document.getElementById('roundInputs');
+  if (players.length === 0) {
+    box.innerHTML = `<div class="empty-state"><div class="empty-icon">🃏</div>Ajoutez des joueurs pour saisir les points.</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="round-grid">` +
+    players.map((p, i) =>
+      `<div class="round-player-input">
+        <span class="player-label">${escHtml(p)}</span>
+        <input type="number" id="pts-${i}" placeholder="0" min="-999" max="9999">
+      </div>`
+    ).join('') +
+    `</div>`;
+}
+
+/* ─── ADD ROUND ─── */
+function addRound() {
+  if (players.length === 0) { showToast('⚠️  Ajoutez des joueurs d\'abord'); return; }
+
+  const round = players.map((_, i) => {
+    const v = document.getElementById('pts-' + i).value;
+    return v === '' ? 0 : Number(v);
+  });
+
+  rounds.push(round);
+  players.forEach((_, i) => { document.getElementById('pts-' + i).value = ''; });
+
+  updateScoreboard();
+  updateRoundBadge();
+  showToast('✓  Manche ' + rounds.length + ' enregistrée');
+}
+
+/* ─── SCOREBOARD ─── */
+function updateScoreboard() {
+  const body  = document.getElementById('scoreboardBody');
+  const pcEl  = document.getElementById('playerCount');
+
+  pcEl.textContent = players.length + (players.length <= 1 ? ' joueur' : ' joueurs');
+
+  if (players.length === 0) {
+    body.innerHTML = `<div class="no-data"><div class="no-icon">🏆</div><p>Le tableau apparaîtra ici<br>une fois la partie commencée.</p></div>`;
+    return;
+  }
+
+  /* Compute totals */
+  const totals = players.map((_, pi) => rounds.reduce((s, r) => s + r[pi], 0));
+  const maxTotal = Math.max(...totals);
+
+  /* Table header */
+  let html = `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>Manche</th>
+      ${players.map(p => `<th>${escHtml(p)}</th>`).join('')}
+    </tr></thead>
+    <tbody>`;
+
+  if (rounds.length === 0) {
+    html += `<tr><td colspan="${players.length + 1}" style="text-align:center;padding:32px;color:var(--text-soft);font-size:14px;">Validez une manche pour voir les scores ici.</td></tr>`;
+  } else {
+    rounds.forEach((round, ri) => {
+      html += `<tr><td>Manche ${ri + 1}</td>`;
+      round.forEach(pts => {
+        html += `<td>${pts >= 0 ? '+' : ''}${pts}</td>`;
+      });
+      html += `</tr>`;
+    });
+  }
+
+  /* Totals row */
+  html += `<tr class="total-row"><td>Total</td>`;
+  totals.forEach(t => {
+    const isLeader = players.length > 1 && t === maxTotal && rounds.length > 0;
+    html += `<td class="${isLeader ? 'leader-cell' : ''}">${t}</td>`;
+  });
+  html += `</tr></tbody></table></div>`;
+
+  body.innerHTML = html;
+}
+
+/* ─── ROUND BADGE ─── */
+function updateRoundBadge() {
+  document.getElementById('roundBadge').textContent =
+    rounds.length + (rounds.length <= 1 ? ' manche' : ' manches');
+}
+
+/* ─── RESET ─── */
+function resetGame() {
+  if (!confirm('Réinitialiser toute la partie ? Cette action est irréversible.')) return;
+  players = [];
+  rounds  = [];
+  document.getElementById('playerName').value = '';
+  updateChips();
+  updateRoundInputs();
+  updateScoreboard();
+  updateRoundBadge();
+  showToast('✓  Nouvelle partie lancée');
+}
+
+/* ─── UTILS ─── */
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* Enter key on player name input */
+document.getElementById('playerName').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addPlayer();
+});
+
+/* Init */
+updateChips();
+updateRoundInputs();
+updateScoreboard();
+</script>
+</body>
+</html>
